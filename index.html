@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>အောင်ဝမ်းဝမ်း ဆန်စက် - v2.9.3+Sketch</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", "Padauk", "Myanmar Text", sans-serif; }
+    body { margin: 0; background: #f4f6f8; color: #1f2937; font-size: 14px; }
+    header { background: #1b5e20; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    header h1 { margin: 0; font-size: 18px; }
+    .search-bar { background: #fff; padding: 8px 12px; border-bottom: 1px solid #d1d5db; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .search-bar input { flex: 1; min-width: 180px; }
+    nav { display: flex; gap: 6px; overflow-x: auto; background: #fff; padding: 8px 12px; border-bottom: 1px solid #d1d5db; position: sticky; top: 0; z-index: 20; }
+    nav button { border: 1px solid #d1d5db; background: #fff; color: #1f2937; padding: 9px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap; font-weight: 600; touch-action: manipulation; }
+    nav button.active { background: #1b5e20; color: #fff; border-color: #1b5e20; }
+    main { max-width: 1180px; margin: 0 auto; padding: 12px; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .card { background: #fff; border: 1px solid #d1d5db; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 12px; font-size: 16px; color: #1b5e20; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #374151; }
+    input, select, textarea { width: 100%; padding: 7px 9px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; background: #fff; }
+    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; touch-action: manipulation; }
+    .btn-primary { background: #1b5e20; color: #fff; }
+    .btn-accent { background: #f57c00; color: #fff; }
+    .btn-info { background: #0277bd; color: #fff; }
+    .btn-danger { background: #c62828; color: #fff; }
+    .btn-outline { background: #fff; color: #1f2937; border: 1px solid #d1d5db; }
+    .btn-sm { padding: 5px 8px; font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { border: 1px solid #d1d5db; padding: 6px 8px; text-align: left; }
+    th { background: #f3f4f6; white-space: nowrap; }
+    .num { text-align: right; }
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; background: #e8f5e9; color: #1b5e20; }
+    .badge.warn { background: #fff3e0; color: #e65100; }
+    .badge.danger { background: #ffebee; color: #c62828; }
+    .badge.info { background: #e3f2fd; color: #0277bd; }
+    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 6px; border: 1px solid #d1d5db; cursor: pointer; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .stat { background: #f9fafb; border: 1px solid #d1d5db; border-radius: 8px; padding: 10px; }
+    .pos { color: #1b5e20; font-weight: 700; }
+    .neg { color: #c62828; font-weight: 700; }
+    tr.neg-row td { background: #fef2f2; color: #991b1b; }
+    #voucherPrintArea { background: #fff; border: 1px solid #111; padding: 16px; margin-top: 10px; color: #000; }
+    #voucherPrintArea.size-thermal { max-width: 300px; margin: 10px auto; padding: 10px; font-size: 11px; }
+    #voucherPrintArea.size-a5 { max-width: 560px; margin: 10px auto; font-size: 12px; }
+    #voucherPrintArea.size-a4 { max-width: 100%; font-size: 13px; }
+    #statusBar { position: fixed; bottom: 8px; right: 8px; background: #111827; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 11.5px; z-index: 60; pointer-events: none; }
+    #photoModal, #printModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 80; align-items: center; justify-content: center; padding: 12px; overflow: auto; }
+    #photoModal img { max-width: 100%; max-height: 85vh; border-radius: 8px; background: #fff; }
+    .print-box { background: #fff; color: #000; width: 100%; max-width: 720px; max-height: 92vh; overflow: auto; border-radius: 10px; padding: 14px; }
+    @media print {
+      header, .search-bar, nav, .no-print, #statusBar, #photoModal, #printModal { display: none !important; }
+      .tab-pane { display: none !important; }
+      #tab-voucher { display: block !important; }
+      #voucherPrintArea { border: none; padding: 0; margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="no-print">
+  <div>
+    <h1>အောင်ဝမ်းဝမ်း ဆန်စက်</h1>
+    <div style="font-size:11px;opacity:.9;">စပါးအဝင် • အခြောက်ခံ/လှောင် • စက်ကြိတ် • ဘောင်ချာ • ကုန်ကျစရိတ် • P&amp;L • Daily Sketch</div>
+  </div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+    <button class="btn btn-info btn-sm" type="button" data-act="export">Backup Copy</button>
+    <label class="btn btn-accent btn-sm" style="margin:0;">Restore <input type="file" accept=".json" style="display:none" id="fileImport"></label>
+  </div>
+</header>
+
+<div class="search-bar no-print">
+  <b>ရှာရန်:</b>
+  <input id="globalSearch" type="text" placeholder="အမည်၊ Date၊ စပါးမျိုး၊ နေရာ၊ ဘောင်ချာ၊ Daily Sketch ရိုက်ရှာပါ...">
+  <button class="btn btn-outline btn-sm" type="button" data-act="clearSearch">ရှင်းမည်</button>
+</div>
+
+<div id="searchCard" class="card no-print" style="display:none;max-width:1180px;margin:10px auto 0;">
+  <h2>ရှာဖွေမှု ရလဒ်များ</h2>
+  <div id="searchBody"></div>
+</div>
+
+<nav class="no-print" id="mainNav">
+  <button type="button" data-tab="intake" class="active">၁။ စပါးအဝင်</button>
+  <button type="button" data-tab="drying">၂။ အခြောက်ခံ/လှောင်</button>
+  <button type="button" data-tab="milling">၃။ စက်ကြိတ်</button>
+  <button type="button" data-tab="voucher">၄။ ဘောင်ချာ/Print</button>
+  <button type="button" data-tab="expenses">၅။ ကုန်ကျစရိတ်</button>
+  <button type="button" data-tab="pnl">၆။ အရှုံးအမြတ်</button>
+  <button type="button" data-tab="sketch">၇။ Daily Sketch</button>
+  <button type="button" data-tab="settings">Settings</button>
+</nav>
+
+<datalist id="customerList"></datalist>
+<datalist id="paddyList"></datalist>
+
+<main>
+  <section id="tab-intake" class="tab-pane active">
+    <div class="card">
+      <h2>စပါးအဝင်စာရင်း ထည့်ရန်</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="in_date"></div>
+        <div><label>အမည်</label><input type="text" id="in_name" list="customerList"></div>
+        <div><label>စပါးမျိုး</label><input type="text" id="in_paddy" list="paddyList"></div>
+        <div><label>အိတ်ရေ</label><input type="number" id="in_bags" min="0"></div>
+        <div><label>တင်းရေ</label><input type="number" id="in_baskets" min="0" step="0.01"></div>
+        <div><label>ကားခ</label><input type="number" id="in_transport" min="0"></div>
+        <div><label>လုပ်သားခ</label><input type="number" id="in_labor" min="0"></div>
+        <div><label>မှတ်ချက်</label><input type="text" id="in_note"></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="button" data-act="addIntake">+ အဝင်စာရင်းသိမ်းမည်</button></div>
+    </div>
+    <div class="card">
+      <h2>စပါးအဝင် မှတ်တမ်း</h2>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Date</th><th>အမည်</th><th>မျိုး</th><th class="num">အိတ်</th><th class="num">ကျန်</th><th class="num">တင်း</th><th class="num">ကားခ</th><th class="num">လုပ်သား</th><th>မှတ်ချက်</th><th>ဖျက်</th></tr></thead><tbody id="intakeTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-drying" class="tab-pane">
+    <div class="card">
+      <h2>အခြောက်ခံ / ပေါင်း / လှောင် စာရင်း</h2>
+      <div class="grid">
+        <div><label>ဝင်ထားသော စပါး</label><select id="dr_intake_id"></select></div>
+        <div><label>ပေါင်း/ခြောက် Date</label><input type="date" id="dr_date"></div>
+        <div><label>ပေါင်းမည့် အိတ်</label><input type="number" id="dr_bags" min="0"></div>
+        <div><label>တင်းရေ</label><input type="number" id="dr_baskets" min="0" step="0.01"></div>
+        <div><label>Total အိတ် (အဝင်)</label><input type="number" id="dr_total_bags" readonly style="background:#f3f4f6"></div>
+        <div><label>လက်ကျန် (ပေါင်းပြီးကျန်)</label><input type="number" id="dr_remain_bags" readonly style="background:#f3f4f6"></div>
+        <div><label>ထားသိုမည့် နေရာ</label><input type="text" id="dr_location" placeholder="ဂိုထောင် (၁) ပုံ A"></div>
+        <div><label>ထားသိုသည့် Date</label><input type="date" id="dr_store_date"></div>
+        <div><label>နေရာ Photo (Camera/Gallery)</label><input type="file" id="dr_photo" accept="image/*" capture="environment"></div>
+        <div><label>ကြိတ်မည့် Date</label><input type="date" id="dr_mill_date"></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="button" data-act="addDrying">+ အခြောက်ခံစာရင်းသိမ်းမည်</button></div>
+    </div>
+    <div class="card">
+      <h2>အခြောက်ခံ/လှောင် မှတ်တမ်း</h2>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Date</th><th>အမည် / မျိုး</th><th class="num">Total အိတ်</th><th class="num">ပေါင်းအိတ်</th><th class="num">ပေါင်းရန်ကျန်</th><th class="num">တင်း</th><th>နေရာ</th><th>ထားသို Date</th><th>Photo</th><th>ကြိတ် Date</th><th>ဖျက်</th></tr></thead><tbody id="dryingTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-milling" class="tab-pane">
+    <div class="card">
+      <h2>စက်ကြိတ်စာရင်းနှင့် ဆန်ထွက်စာရင်း</h2>
+      <div class="grid">
+        <div><label>အခြောက်ခံစပါး</label><select id="ml_drying_id"></select></div>
+        <div><label>ကြိတ် Date</label><input type="date" id="ml_date"></div>
+        <div><label>ကြိတ်မည့် အိတ်</label><input type="number" id="ml_bags" min="0"></div>
+        <div><label>တင်းရေ</label><input type="number" id="ml_baskets" min="0" step="0.01"></div>
+        <div><label>လက်ကျန်အိတ်</label><input type="number" id="ml_remain" readonly style="background:#f3f4f6"></div>
+      </div>
+      <h3 style="font-size:14px;margin:14px 0 6px;color:#1b5e20;">ထွက်လာသော ပစ္စည်းများ</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ပစ္စည်း</th><th class="num">စံပေါင်</th><th class="num">ထွက်အိတ်</th><th class="num">ပေါင်ပို</th><th class="num">ပြန်ယူ</th><th class="num">ရှင်းရန်ကျန်</th></tr></thead>
+          <tbody id="millProductRows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-act="saveMill" data-open="0">သိမ်းမည်</button>
+        <button class="btn btn-accent" type="button" data-act="saveMill" data-open="1">သိမ်းပြီး ဘောင်ချာဖွင့်မည်</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>စက်ကြိတ် မှတ်တမ်း</h2>
+      <div class="table-wrap"><table><thead><tr><th>ဘောင်ချာ</th><th>Date</th><th>အမည် / မျိုး</th><th class="num">အိတ်</th><th class="num">တင်း</th><th>ဘောင်ချာ</th><th>ဖျက်</th></tr></thead><tbody id="millingTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-voucher" class="tab-pane">
+    <div class="card no-print">
+      <h2>ဘောင်ချာ ရှင်းတမ်းနှင့် Viber ပို့ရန်</h2>
+      <div class="grid">
+        <div><label>ဘောင်ချာ ရွေးရန်</label><select id="v_select"></select></div>
+        <div><label>ဘောင်ချာနံပါတ်</label><input type="text" id="v_no"></div>
+        <div><label>စက္ကူဆိုဒ်</label><select id="v_size"><option value="size-a4">A4</option><option value="size-a5">A5</option><option value="size-thermal">80mm Thermal</option></select></div>
+      </div>
+      <h3 style="font-size:14px;margin:14px 0 6px;color:#1b5e20;">၁။ ပိုင်ရှင်အား ပေးရမည့် ပစ္စည်းများ</h3>
+      <div class="table-wrap"><table><thead><tr><th>ပစ္စည်း</th><th class="num">စံပေါင်</th><th class="num">အိတ်</th><th class="num">ပေါင်ပို</th><th class="num">နှုန်း</th><th class="num">သင့်ငွေ</th></tr></thead><tbody id="vPayRows"></tbody></table></div>
+      <h3 style="font-size:14px;margin:14px 0 6px;color:#1b5e20;">၂။ စက်က ရမည့် ဝန်ဆောင်ခ / စရိတ်များ</h3>
+      <div class="table-wrap"><table><thead><tr><th>ခေါင်းစဉ်</th><th>တွက်နည်း</th><th class="num">အရေအတွက်</th><th class="num">ပေါင်ပို</th><th class="num">နှုန်း</th><th class="num">သင့်ငွေ</th><th></th></tr></thead><tbody id="vChargeRows"></tbody></table></div>
+      <div class="actions">
+        <button class="btn btn-outline btn-sm" type="button" data-act="addCharge">+ စရိတ်ထည့်</button>
+        <button class="btn btn-primary" type="button" data-act="saveVoucher">သိမ်းမည်</button>
+        <button class="btn btn-accent" type="button" data-act="copyVoucherText">Viber စာကူးမည်</button>
+        <button class="btn btn-primary" type="button" data-act="openPngModal">PNG ပုံကြည့်</button>
+        <button class="btn btn-info" type="button" data-act="openHtmlTab">HTML ဖွင့်ကြည့်</button>
+        <button class="btn btn-outline" type="button" data-act="print">Print</button>
+      </div>
+      <textarea id="viberTextBox" rows="6" readonly style="margin-top:10px;background:#f9fafb;font-size:12px;" placeholder="Viber စာကူးမည် နှိပ်ရင် ဒီမှာလည်း ပေါ်ပါမယ် (ဖိပြီး Copy လုပ်လို့လည်း ရပါတယ်)"></textarea>
+    </div>
+    <div id="voucherPrintArea" class="size-a4">ဘောင်ချာမရှိသေးပါ</div>
+  </section>
+
+  <section id="tab-expenses" class="tab-pane">
+    <div class="card">
+      <h2>ကုန်ကျစရိတ်</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="ex_date"></div>
+        <div><label>အမျိုးအစား</label><select id="ex_type"><option>မီတာဘေ</option><option>ပစ္စည်းအဝယ်</option><option>လုပ်သားခ</option><option>ပြင်ဆင်စရိတ်</option><option>အခြား</option></select></div>
+        <div><label>အကြောင်းအရာ</label><input type="text" id="ex_desc"></div>
+        <div><label>ငွေပမာဏ</label><input type="number" id="ex_amount" min="0"></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="button" data-act="addExpense">+ သိမ်းမည်</button></div>
+    </div>
+    <div class="card">
+      <div class="table-wrap"><table><thead><tr><th>Date</th><th>အမျိုးအစား</th><th>အကြောင်းအရာ</th><th class="num">ငွေ</th><th>ဖျက်</th></tr></thead><tbody id="expenseTable"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="tab-pnl" class="tab-pane">
+    <div class="card">
+      <h2>နေ့ / လ / နှစ် အရှုံးအမြတ်</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="pnl_day"></div>
+        <div><label>Month</label><input type="month" id="pnl_month"></div>
+        <div><label>Year</label><input type="number" id="pnl_year"></div>
+      </div>
+    </div>
+    <div id="pnlSummary" class="stats"></div>
+    <div class="card"><div class="table-wrap"><table><thead><tr><th>ကာလ</th><th class="num">ဝင်ငွေ</th><th class="num">ကုန်ကျ</th><th class="num">အရှုံး/အမြတ်</th></tr></thead><tbody id="pnlTable"></tbody></table></div></div>
+  </section>
+
+  <section id="tab-sketch" class="tab-pane">
+    <div class="card">
+      <h2>Daily Sketch အဝင်/အထွက် မှတ်တမ်းထည့်ရန်</h2>
+      <div class="grid">
+        <div><label>Date</label><input type="date" id="sk_date"></div>
+        <div>
+          <label>အမျိုးအစား (Tag)</label>
+          <select id="sk_type">
+            <option value="take">အဖြတ်မှယူ (ပြန်ယူ)</option>
+            <option value="sale">အဝယ် (ရောင်း)</option>
+            <option value="mill_in">ကြိတ်ထွက် (အဝင်)</option>
+            <option value="adjust">ချိန်ညှိ (+/-)</option>
+          </select>
+        </div>
+        <div>
+          <label>ပစ္စည်း</label>
+          <select id="sk_product">
+            <option value="rice">ဆန်</option>
+            <option value="ex">ဆလပ် (ex)</option>
+            <option value="broken12">ကွဲ (12)</option>
+            <option value="bran">ဖွဲနု</option>
+            <option value="point">ပွိုင့်</option>
+            <option value="reject">စွန့်ပစ်</option>
+            <option value="broken234">စကွဲသေး</option>
+          </select>
+        </div>
+        <div><label>ဘယ်သူ / အမည်</label><input type="text" id="sk_name" list="customerList" placeholder="ဦးဘ / ဝယ်သူအမည်"></div>
+        <div><label>ဘောင်ချာ/အဖြတ်</label><select id="sk_voucher"><option value="">-- မရွေးပါ --</option></select></div>
+        <div><label>အိတ်ရေ</label><input type="number" id="sk_bags" value="0" step="1"></div>
+        <div><label>ပေါင်ပို</label><input type="number" id="sk_lbs" value="0" step="0.1"></div>
+        <div>
+          <label>ငွေရှင်းမှု</label>
+          <select id="sk_pay">
+            <option value="na">မသက်ဆိုင် (အဖြတ်)</option>
+            <option value="paid">ရှင်းပြီး</option>
+            <option value="credit">အကြွေး</option>
+          </select>
+        </div>
+        <div><label>ငွေပမာဏ (ရောင်းရင်)</label><input type="number" id="sk_amount" min="0" value="0"></div>
+        <div><label>မှတ်ချက်</label><input type="text" id="sk_note" placeholder="ဥပမာ - ကားပေါ်တင်"></div>
+      </div>
+      <div class="actions"><button class="btn btn-primary" type="button" data-act="addSketch">+ Daily Sketch ထည့်မည်</button></div>
+    </div>
+
+    <div class="card">
+      <h2>နေ့စဉ် လက်ကျန်ချုပ်</h2>
+      <div class="grid" style="margin-bottom:10px;">
+        <div><label>ကြည့်မည့် Date</label><input type="date" id="sk_view_day"></div>
+        <div><label>လချုပ် (YYYY-MM)</label><input type="month" id="sk_view_month"></div>
+        <div><label>နှစ်ချုပ် (YYYY)</label><input type="number" id="sk_view_year"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ပစ္စည်း</th><th class="num">မနေ့ကကျန်</th><th class="num">ကြိတ်ထွက်</th><th class="num">အဖြတ်မှယူ</th><th class="num">အဝယ်</th><th class="num">ချိန်ညှိ</th><th class="num">ပိတ်လက်ကျန်</th></tr></thead>
+          <tbody id="skDailySummary"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>လချုပ် / နှစ်ချုပ် အထွက်စာရင်း</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ပစ္စည်း</th><th class="num">လ ကြိတ်ထွက်</th><th class="num">လ အထွက်</th><th class="num">နှစ် ကြိတ်ထွက်</th><th class="num">နှစ် အထွက်</th></tr></thead>
+          <tbody id="skPeriodSummary"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daily Sketch မှတ်တမ်း</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Tag</th><th>ပစ္စည်း</th><th>အမည် / အဖြတ်</th><th class="num">အိတ် / ပေါင်</th><th>ငွေ</th><th class="num">ငွေပမာဏ</th><th>မှတ်ချက်</th><th>ဖျက်</th></tr></thead>
+          <tbody id="skLogTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="tab-pane">
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="grid">
+        <div><label>ဆန်စက်အမည်</label><input type="text" id="set_millName"></div>
+        <div><label>လိပ်စာ / ဖုန်း</label><input type="text" id="set_address"></div>
+        <div><label>Prefix</label><input type="text" id="set_prefix"></div>
+      </div>
+      <div class="grid" style="margin-top:10px;">
+        <div><label>ဖောက်သည်များ</label><textarea id="set_customers" rows="4"></textarea></div>
+        <div><label>စပါးမျိုးများ</label><textarea id="set_paddies" rows="4"></textarea></div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" data-act="saveSettings">သိမ်းမည်</button>
+        <button class="btn btn-danger" type="button" data-act="clearAll">အားလုံးဖျက်မည်</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="photoModal"><img id="photoModalImg" src="" alt="Photo"></div>
+<div id="printModal">
+  <div class="print-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+      <b>Voucher Preview</b>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-accent btn-sm" type="button" data-act="copyVoucherText">Viber စာကူး</button>
+        <button class="btn btn-outline btn-sm" type="button" data-act="triggerSystemPrint">System Print</button>
+        <button class="btn btn-danger btn-sm" type="button" data-act="closePrintModal">ပိတ်မည်</button>
+      </div>
+    </div>
+    <div id="printModalBody"></div>
+  </div>
+</div>
+<div id="statusBar">Ready (v2.9.3+Sketch)</div>
+
+<script>
+(function() {
+  var KEY = 'aww_rm_v29_3';
+  var PRODUCTS = [
+    { key: 'rice', name: 'ဆန်', stdLbs: 108 },
+    { key: 'ex', name: 'ဆလပ် (ex)', stdLbs: 108 },
+    { key: 'broken12', name: 'ကွဲ (12)', stdLbs: 108 },
+    { key: 'bran', name: 'ဖွဲနု', stdLbs: 65 },
+    { key: 'point', name: 'ပွိုင့်', stdLbs: 65 },
+    { key: 'reject', name: 'စွန့်ပစ်', stdLbs: 108 },
+    { key: 'broken234', name: 'စကွဲသေး', stdLbs: 108 }
+  ];
+  var db = loadDB();
+  var curV = null;
+
+  function setStatus(m, err) {
+    var el = document.getElementById('statusBar');
+    el.textContent = m;
+    el.style.background = err ? '#991b1b' : '#111827';
+  }
+  window.onerror = function(m, s, l) { setStatus('JS Error: ' + m + ' L' + l, true); return false; };
+
+  function defDB() {
+    return { settings: { millName: 'အောင်ဝမ်းဝမ်း ဆန်စက်', address: '', prefix: 'AWW', customers: ['ဦးဘ', 'ဒေါ်လှ'], paddies: ['ဆင်းသုခ', 'ဧည့်မထ'] }, vCounter: 1, intakes: [], dryings: [], millings: [], expenses: [], sketchLogs: [] };
+  }
+  function loadDB() {
+    try {
+      var raw = localStorage.getItem(KEY) || localStorage.getItem('aww_rm_v29_2') || localStorage.getItem('aww_rm_v29_1') || localStorage.getItem('aww_rm_v29') || localStorage.getItem('aww_rm_v28') || '{}';
+      var p = JSON.parse(raw);
+      var d = defDB();
+      return {
+        settings: Object.assign(d.settings, p.settings || {}),
+        vCounter: Number(p.vCounter || 1),
+        intakes: Array.isArray(p.intakes) ? p.intakes : [],
+        dryings: Array.isArray(p.dryings) ? p.dryings : [],
+        millings: Array.isArray(p.millings) ? p.millings : [],
+        expenses: Array.isArray(p.expenses) ? p.expenses : [],
+        sketchLogs: Array.isArray(p.sketchLogs) ? p.sketchLogs : []
+      };
+    } catch (e) { return defDB(); }
+  }
+  function saveDB() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); setStatus('Saved'); }
+    catch (e) { setStatus('Save err', true); }
+  }
+  function today() {
+    var dt = new Date();
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+  function thisM() { return today().slice(0, 7); }
+  function fmt(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function numVal(id) { var el = document.getElementById(id); return el && el.value !== '' ? Number(el.value) || 0 : 0; }
+  function prodName(k) { var p = PRODUCTS.find(function(x){ return x.key === k; }); return p ? p.name : k; }
+  function fmtBL(b, l) { return (Number(b)||0) + ' အိတ် / ' + (Math.round((Number(l)||0)*10)/10) + ' lb'; }
+
+  function showTab(name) {
+    var panes = document.querySelectorAll('.tab-pane');
+    for (var i = 0; i < panes.length; i++) panes[i].classList.remove('active');
+    var btns = document.querySelectorAll('#mainNav button');
+    for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === name);
+    var p = document.getElementById('tab-' + name);
+    if (p) p.classList.add('active');
+    setStatus('Tab: ' + name);
+  }
+  var navBtns = document.querySelectorAll('#mainNav button');
+  for (var b = 0; b < navBtns.length; b++) {
+    (function(btn) {
+      var tName = btn.getAttribute('data-tab');
+      btn.addEventListener('click', function() { showTab(tName); });
+    })(navBtns[b]);
+  }
+
+  function remIntake(id) {
+    var i = db.intakes.find(function(x){ return x.id === id; });
+    if (!i) return 0;
+    return i.bags - db.dryings.filter(function(d){ return d.intakeId === id; }).reduce(function(s, d){ return s + Number(d.bags || 0); }, 0);
+  }
+  function remDry(id) {
+    var d = db.dryings.find(function(x){ return x.id === id; });
+    if (!d) return 0;
+    return d.bags - db.millings.filter(function(m){ return m.dryId === id; }).reduce(function(s, m){ return s + Number(m.bags || 0); }, 0);
+  }
+
+  function compressPhoto(file, cb) {
+    if (!file) return cb('');
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      var img = new Image();
+      img.onload = function() {
+        var c = document.createElement('canvas');
+        var maxW = 640;
+        var s = img.width > maxW ? maxW / img.width : 1;
+        c.width = img.width * s; c.height = img.height * s;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        cb(c.toDataURL('image/jpeg', 0.65));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function addIntake() {
+    var name = document.getElementById('in_name').value.trim();
+    var paddy = document.getElementById('in_paddy').value.trim();
+    var bags = numVal('in_bags');
+    if (!name || !paddy || bags <= 0) { alert('အမည်၊ မျိုး၊ အိတ်ရေ ဖြည့်ပါ။'); return; }
+    if (db.settings.customers.indexOf(name) === -1) db.settings.customers.push(name);
+    if (db.settings.paddies.indexOf(paddy) === -1) db.settings.paddies.push(paddy);
+    db.intakes.unshift({
+      id: 'IN-' + Date.now(), date: document.getElementById('in_date').value || today(),
+      name: name, paddy: paddy, bags: bags, baskets: numVal('in_baskets'),
+      transport: numVal('in_transport'), labor: numVal('in_labor'), note: document.getElementById('in_note').value.trim()
+    });
+    saveDB();
+    ['in_bags','in_baskets','in_transport','in_labor','in_note'].forEach(function(id){ document.getElementById(id).value=''; });
+    refreshAll(); alert('သိမ်းပြီးပါပြီ။');
+  }
+
+  function fillDrying() {
+    var id = document.getElementById('dr_intake_id').value;
+    var i = db.intakes.find(function(x){ return x.id === id; });
+    if (!i) { document.getElementById('dr_total_bags').value = ''; document.getElementById('dr_remain_bags').value = ''; return; }
+    var rem = remIntake(id);
+    document.getElementById('dr_total_bags').value = i.bags;
+    document.getElementById('dr_bags').value = rem;
+    document.getElementById('dr_remain_bags').value = 0;
+  }
+
+  function addDrying() {
+    var intakeId = document.getElementById('dr_intake_id').value;
+    var i = db.intakes.find(function(x){ return x.id === intakeId; });
+    var bags = numVal('dr_bags');
+    if (!i || bags <= 0) { alert('စပါးနဲ့ အိတ်ရေ ရွေးပါ။'); return; }
+    var file = document.getElementById('dr_photo').files[0];
+    compressPhoto(file, function(photo) {
+      var date = document.getElementById('dr_date').value || today();
+      db.dryings.unshift({
+        id: 'DR-' + Date.now(), intakeId: i.id, name: i.name, paddy: i.paddy, totalBags: i.bags,
+        date: date, bags: bags, baskets: numVal('dr_baskets'),
+        location: document.getElementById('dr_location').value.trim(),
+        storeDate: document.getElementById('dr_store_date').value || date,
+        photo: photo, millDate: document.getElementById('dr_mill_date').value || ''
+      });
+      saveDB(); document.getElementById('dr_photo').value = ''; refreshAll(); alert('သိမ်းပြီးပါပြီ။');
+    });
+  }
+
+  function buildMillProductRows() {
+    var tb = document.getElementById('millProductRows');
+    tb.innerHTML = PRODUCTS.map(function(p) {
+      return '<tr><td><b>' + p.name + '</b></td>' +
+        '<td><input type="number" class="mp-std" data-key="' + p.key + '" value="' + p.stdLbs + '"></td>' +
+        '<td><input type="number" class="mp-out" data-key="' + p.key + '" placeholder="0"></td>' +
+        '<td><input type="number" class="mp-lbs" data-key="' + p.key + '" placeholder="0"></td>' +
+        '<td><input type="number" class="mp-take" data-key="' + p.key + '" placeholder="0"></td>' +
+        '<td><input type="number" class="mp-net" data-key="' + p.key + '" placeholder="0"></td></tr>';
+    }).join('');
+  }
+
+  function fillMilling() {
+    var id = document.getElementById('ml_drying_id').value;
+    var d = db.dryings.find(function(x){ return x.id === id; });
+    if (!d) return;
+    document.getElementById('ml_bags').value = remDry(id);
+    document.getElementById('ml_baskets').value = d.baskets || 0;
+    document.getElementById('ml_remain').value = 0;
+  }
+
+  function saveMill(openV) {
+    var dryId = document.getElementById('ml_drying_id').value;
+    var d = db.dryings.find(function(x){ return x.id === dryId; });
+    var bags = numVal('ml_bags');
+    if (!d || bags <= 0) { alert('စပါးနဲ့ အိတ်ရေ ဖြည့်ပါ။'); return; }
+    var vNo = (db.settings.prefix || 'AWW') + '-' + new Date().getFullYear() + '-' + String(db.vCounter++).padStart(4, '0');
+    var mDate = document.getElementById('ml_date').value || today();
+    var products = PRODUCTS.map(function(p) {
+      return {
+        key: p.key, name: p.name,
+        stdLbs: Number(document.querySelector('.mp-std[data-key="' + p.key + '"]').value || p.stdLbs) || p.stdLbs,
+        outBags: Number(document.querySelector('.mp-out[data-key="' + p.key + '"]').value || 0),
+        lbs: Number(document.querySelector('.mp-lbs[data-key="' + p.key + '"]').value || 0),
+        takeBags: Number(document.querySelector('.mp-take[data-key="' + p.key + '"]').value || 0),
+        payBags: Number(document.querySelector('.mp-net[data-key="' + p.key + '"]').value || 0),
+        rate: 0
+      };
+    });
+    var baskets = numVal('ml_baskets');
+    var rec = {
+      id: 'ML-' + Date.now(), voucherNo: vNo, date: mDate,
+      dryId: d.id, name: d.name, paddy: d.paddy, bags: bags, baskets: baskets,
+      products: products,
+      charges: [
+        { label: 'စပါး လုပ်သား+ခြောက်ခံ', mode: 'flat', qty: baskets, lbs: 0, stdLbs: 108, rate: 0 },
+        { label: 'စက်ကြိတ်+အိတ်ခွံ', mode: 'bagStd', qty: bags, lbs: 0, stdLbs: 108, rate: 0 },
+        { label: 'ကားခ', mode: 'flat', qty: bags, lbs: 0, stdLbs: 108, rate: 0 }
+      ]
+    };
+    db.millings.unshift(rec);
+
+    products.forEach(function(p) {
+      if ((p.outBags || 0) > 0 || (p.lbs || 0) > 0) {
+        db.sketchLogs.unshift({ id: 'SK-' + Date.now() + '-' + p.key, date: mDate, type: 'mill_in', product: p.key, name: d.name, voucherNo: vNo, bags: p.outBags || 0, lbs: p.lbs || 0, pay: 'na', amount: 0, note: 'စက်ကြိတ် Auto (' + vNo + ')', millId: rec.id });
+      }
+      if ((p.takeBags || 0) > 0) {
+        db.sketchLogs.unshift({ id: 'SKT-' + Date.now() + '-' + p.key, date: mDate, type: 'take', product: p.key, name: d.name, voucherNo: vNo, bags: p.takeBags || 0, lbs: 0, pay: 'na', amount: 0, note: 'ကြိတ်ချိန် ပြန်ယူ (' + vNo + ')', millId: rec.id });
+      }
+    });
+
+    saveDB(); refreshAll();
+    if (openV) { showTab('voucher'); document.getElementById('v_select').value = rec.id; loadVoucher(); }
+    else alert('သိမ်းပြီးပါပြီ။');
+  }
+
+  function addSketch() {
+    var date = document.getElementById('sk_date').value || today();
+    var bags = numVal('sk_bags'), lbs = numVal('sk_lbs');
+    if (bags === 0 && lbs === 0) { alert('အိတ်ရေ သို့မဟုတ် ပေါင်ပို ထည့်ပါ။'); return; }
+    db.sketchLogs.unshift({
+      id: 'SK-' + Date.now(), date: date,
+      type: document.getElementById('sk_type').value,
+      product: document.getElementById('sk_product').value,
+      name: document.getElementById('sk_name').value.trim() || '-',
+      voucherNo: document.getElementById('sk_voucher').value || '',
+      bags: bags, lbs: lbs,
+      pay: document.getElementById('sk_pay').value,
+      amount: numVal('sk_amount'),
+      note: document.getElementById('sk_note').value.trim()
+    });
+    saveDB();
+    document.getElementById('sk_bags').value = '0';
+    document.getElementById('sk_lbs').value = '0';
+    document.getElementById('sk_amount').value = '0';
+    document.getElementById('sk_note').value = '';
+    renderSketch();
+    alert('သိမ်းပြီးပါပြီ။');
+  }
+
+  function renderSketch() {
+    var vDay = document.getElementById('sk_view_day').value || today();
+    var vMonth = document.getElementById('sk_view_month').value || thisM();
+    var vYear = String(document.getElementById('sk_view_year').value || new Date().getFullYear());
+
+    var vSel = document.getElementById('sk_voucher');
+    var prevV = vSel.value;
+    vSel.innerHTML = '<option value="">-- မရွေးပါ --</option>' + db.millings.map(function(m){ return '<option value="' + m.voucherNo + '">' + m.voucherNo + ' | ' + m.name + '</option>'; }).join('');
+    if (prevV) vSel.value = prevV;
+
+    document.getElementById('skDailySummary').innerHTML = PRODUCTS.map(function(p) {
+      var opB=0, opL=0, inB=0, inL=0, tkB=0, tkL=0, slB=0, slL=0, ajB=0, ajL=0;
+      db.sketchLogs.forEach(function(x) {
+        if (x.product !== p.key) return;
+        var b = Number(x.bags||0), l = Number(x.lbs||0);
+        if (x.date < vDay) { if (x.type === 'mill_in' || x.type === 'adjust') { opB += b; opL += l; } else { opB -= b; opL -= l; } }
+        else if (x.date === vDay) {
+          if (x.type === 'mill_in') { inB += b; inL += l; }
+          else if (x.type === 'take') { tkB += b; tkL += l; }
+          else if (x.type === 'sale') { slB += b; slL += l; }
+          else if (x.type === 'adjust') { ajB += b; ajL += l; }
+        }
+      });
+      var clB = opB + inB - tkB - slB + ajB, clL = opL + inL - tkL - slL + ajL;
+      var neg = (clB < 0 || clL < 0);
+      return '<tr class="' + (neg ? 'neg-row' : '') + '"><td><b>' + p.name + '</b>' + (neg ? ' <span class="badge danger">အနှုတ်!</span>' : '') + '</td><td class="num">' + fmtBL(opB, opL) + '</td><td class="num">' + fmtBL(inB, inL) + '</td><td class="num">' + fmtBL(tkB, tkL) + '</td><td class="num">' + fmtBL(slB, slL) + '</td><td class="num">' + fmtBL(ajB, ajL) + '</td><td class="num"><b>' + fmtBL(clB, clL) + '</b></td></tr>';
+    }).join('');
+
+    document.getElementById('skPeriodSummary').innerHTML = PRODUCTS.map(function(p) {
+      var mInB=0, mInL=0, mOutB=0, mOutL=0, yInB=0, yInL=0, yOutB=0, yOutL=0;
+      db.sketchLogs.forEach(function(x) {
+        if (x.product !== p.key) return;
+        var b = Number(x.bags||0), l = Number(x.lbs||0);
+        if ((x.date||'').slice(0,7) === vMonth) { if (x.type === 'mill_in') { mInB += b; mInL += l; } else if (x.type === 'take' || x.type === 'sale') { mOutB += b; mOutL += l; } }
+        if ((x.date||'').slice(0,4) === vYear) { if (x.type === 'mill_in') { yInB += b; yInL += l; } else if (x.type === 'take' || x.type === 'sale') { yOutB += b; yOutL += l; } }
+      });
+      return '<tr><td><b>' + p.name + '</b></td><td class="num">' + fmtBL(mInB, mInL) + '</td><td class="num">' + fmtBL(mOutB, mOutL) + '</td><td class="num">' + fmtBL(yInB, yInL) + '</td><td class="num">' + fmtBL(yOutB, yOutL) + '</td></tr>';
+    }).join('');
+
+    var tagMap = { take: '<span class="badge warn">အဖြတ်မှယူ</span>', sale: '<span class="badge info">အဝယ်</span>', mill_in: '<span class="badge">ကြိတ်ထွက်</span>', adjust: '<span class="badge danger">ချိန်ညှိ</span>' };
+    var payMap = { na: '-', paid: '<span class="badge">ရှင်းပြီး</span>', credit: '<span class="badge danger">အကြွေး</span>' };
+    var dayLogs = db.sketchLogs.filter(function(x){ return x.date === vDay; });
+    document.getElementById('skLogTable').innerHTML = dayLogs.map(function(x) {
+      return '<tr><td>' + x.date + '</td><td>' + (tagMap[x.type]||x.type) + '</td><td><b>' + prodName(x.product) + '</b></td><td>' + (x.name||'-') + (x.voucherNo ? ' (' + x.voucherNo + ')' : '') + '</td><td class="num">' + fmtBL(x.bags, x.lbs) + '</td><td>' + (payMap[x.pay]||'-') + '</td><td class="num">' + (x.amount ? fmt(x.amount) : '-') + '</td><td>' + (x.note||'-') + '</td><td><button class="btn btn-danger btn-sm" type="button" data-act="del" data-arr="sketchLogs" data-id="' + x.id + '">×</button></td></tr>';
+    }).join('') || '<tr><td colspan="9" style="text-align:center">မှတ်တမ်းမရှိပါ</td></tr>';
+  }
+
+  function pAmt(p) { return (Number(p.payBags||0)*Number(p.rate||0)) + ((Number(p.lbs||0)/(Number(p.stdLbs||108)||108))*Number(p.rate||0)); }
+  function cAmt(c) { return c.mode==='bagStd' ? (Number(c.qty||0)*Number(c.rate||0)) + ((Number(c.lbs||0)/(Number(c.stdLbs||108)||108))*Number(c.rate||0)) : Number(c.qty||0)*Number(c.rate||0); }
+
+  function loadVoucher() {
+    var sel = document.getElementById('v_select');
+    curV = db.millings.find(function(x){ return x.id === sel.value; }) || null;
+    if (!curV) { document.getElementById('vPayRows').innerHTML = ''; document.getElementById('vChargeRows').innerHTML = ''; document.getElementById('voucherPrintArea').textContent = 'ဘောင်ချာမရှိသေးပါ'; return; }
+    document.getElementById('v_no').value = curV.voucherNo;
+    renderVoucherEditors();
+    renderVoucherPreview();
+  }
+
+  function renderVoucherEditors() {
+    document.getElementById('vPayRows').innerHTML = curV.products.map(function(p, i) {
+      return '<tr><td><b>' + p.name + '</b></td><td><input type="number" class="vp-in" data-idx="' + i + '" data-f="stdLbs" value="' + (p.stdLbs||108) + '"></td><td><input type="number" class="vp-in" data-idx="' + i + '" data-f="payBags" value="' + (p.payBags||'') + '"></td><td><input type="number" class="vp-in" data-idx="' + i + '" data-f="lbs" value="' + (p.lbs||'') + '"></td><td><input type="number" class="vp-in" data-idx="' + i + '" data-f="rate" value="' + (p.rate||'') + '"></td><td class="num" id="vpay_amt_' + i + '">' + fmt(pAmt(p)) + '</td></tr>';
+    }).join('');
+    document.getElementById('vChargeRows').innerHTML = curV.charges.map(function(c, i) {
+      return '<tr><td><input class="vc-in" data-idx="' + i + '" data-f="label" value="' + (c.label||'') + '"></td><td><select class="vc-in" data-idx="' + i + '" data-f="mode"><option value="flat" ' + (c.mode==='flat'?'selected':'') + '>flat</option><option value="bagStd" ' + (c.mode==='bagStd'?'selected':'') + '>bagStd</option></select></td><td><input type="number" class="vc-in" data-idx="' + i + '" data-f="qty" value="' + (c.qty||'') + '"></td><td><input type="number" class="vc-in" data-idx="' + i + '" data-f="lbs" value="' + (c.lbs||'') + '"></td><td><input type="number" class="vc-in" data-idx="' + i + '" data-f="rate" value="' + (c.rate||'') + '"></td><td class="num" id="vch_amt_' + i + '">' + fmt(cAmt(c)) + '</td><td><button class="btn btn-danger btn-sm" type="button" data-act="rmCh" data-idx="' + i + '">×</button></td></tr>';
+    }).join('');
+  }
+
+  function renderVoucherPreview() {
+    if (!curV) return;
+    var payT = curV.products.reduce(function(s,p){ return s+pAmt(p); }, 0);
+    var chT = curV.charges.reduce(function(s,c){ return s+cAmt(c); }, 0);
+    var net = payT - chT;
+    var pRows = curV.products.filter(function(p){ return p.payBags||p.lbs||p.rate; }).map(function(p){ return '<tr><td>' + p.name + ' (စံ ' + (p.stdLbs||108) + ')</td><td class="num">' + (p.payBags||0) + ' / ' + (p.lbs||0) + '</td><td class="num">' + fmt(p.rate) + '</td><td class="num">' + fmt(pAmt(p)) + '</td></tr>'; }).join('') || '<tr><td colspan="4" style="text-align:center">-</td></tr>';
+    var cRows = curV.charges.filter(function(c){ return c.qty||c.rate; }).map(function(c){ return '<tr><td>' + c.label + '</td><td class="num">' + (c.qty||0) + '</td><td class="num">' + fmt(c.rate) + '</td><td class="num">' + fmt(cAmt(c)) + '</td></tr>'; }).join('');
+    document.getElementById('voucherPrintArea').innerHTML =
+      '<div style="text-align:center;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:8px;"><h3 style="margin:0">' + (db.settings.millName||'') + '</h3><div style="white-space:nowrap">ဘောင်ချာ: <b>' + (document.getElementById('v_no').value||curV.voucherNo) + '</b> | ' + curV.date + '</div><div>အမည်: <b>' + curV.name + '</b> | စပါး: ' + curV.paddy + ' (' + curV.bags + ' အိတ် / ' + curV.baskets + ' တင်း)</div></div>' +
+      '<table><thead><tr><th>ပစ္စည်း</th><th class="num">အိတ်/ပေါင်</th><th class="num">နှုန်း</th><th class="num">သင့်ငွေ</th></tr></thead><tbody>' + pRows + '</tbody><tfoot><tr><td colspan="3"><b>ပေးရမည်</b></td><td class="num"><b>' + fmt(payT) + '</b></td></tr></tfoot></table>' +
+      '<table style="margin-top:8px"><thead><tr><th>စက်ခ</th><th class="num">အရေအတွက်</th><th class="num">နှုန်း</th><th class="num">သင့်ငွေ</th></tr></thead><tbody>' + cRows + '</tbody><tfoot><tr><td colspan="3"><b>စက်ကရမည်</b></td><td class="num"><b>' + fmt(chT) + '</b></td></tr></tfoot></table>' +
+      '<div style="margin-top:10px;border:1px solid #000;padding:8px;display:flex;justify-content:space-between;font-weight:700;"><span>' + (net>=0?'ပေးရန်ကျန်':'ရရန်ကျန်') + '</span><span>' + fmt(Math.abs(net)) + ' ကျပ်</span></div>';
+  }
+
+  function buildVoucherText() {
+    if (!curV) return '';
+    var vNo = document.getElementById('v_no').value || curV.voucherNo;
+    var payT = curV.products.reduce(function(s,p){ return s+pAmt(p); }, 0);
+    var chT = curV.charges.reduce(function(s,c){ return s+cAmt(c); }, 0);
+    var net = payT - chT;
+    var lines = [
+      (db.settings.millName || 'အောင်ဝမ်းဝမ်း ဆန်စက်'),
+      'ဘောင်ချာ: ' + vNo + ' | ' + curV.date,
+      'အမည်: ' + curV.name + ' | ' + curV.paddy + ' (' + curV.bags + ' အိတ် / ' + curV.baskets + ' တင်း)',
+      '--- ပေးရမည့် ပစ္စည်း ---'
+    ];
+    curV.products.forEach(function(p){ if (p.payBags||p.lbs||p.rate) lines.push(p.name + ': ' + (p.payBags||0) + ' အိတ် / ' + (p.lbs||0) + ' lb = ' + fmt(pAmt(p))); });
+    lines.push('ပေးရမည် စုစုပေါင်း: ' + fmt(payT) + ' ကျပ်');
+    lines.push('--- စက်ခ / စရိတ် ---');
+    curV.charges.forEach(function(c){ if (c.qty||c.rate) lines.push(c.label + ': ' + (c.qty||0) + ' x ' + fmt(c.rate) + ' = ' + fmt(cAmt(c))); });
+    lines.push('စက်ကရမည် စုစုပေါင်း: ' + fmt(chT) + ' ကျပ်');
+    lines.push((net >= 0 ? 'ပေးရန်ကျန်: ' : 'ရရန်ကျန်: ') + fmt(Math.abs(net)) + ' ကျပ်');
+    return lines.join('\n');
+  }
+
+  function copyVoucherText() {
+    if (!curV) { alert('ဘောင်ချာ အရင်ရွေးပါ။'); return; }
+    var txt = buildVoucherText();
+    var box = document.getElementById('viberTextBox');
+    box.value = txt;
+    box.focus(); box.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function(){ setStatus('Viber စာ Copied'); alert('ကူးပြီးပါပြီ။ Viber ထဲ Paste လုပ်ပို့ပါ။'); }).catch(function(){ alert(ok ? 'ကူးပြီးပါပြီ။ Viber ထဲ Paste လုပ်ပို့ပါ။' : 'အောက်က Box ထဲမှ ဖိပြီး Copy လုပ်ပါ။'); });
+    } else {
+      alert(ok ? 'ကူးပြီးပါပြီ။ Viber ထဲ Paste လုပ်ပို့ပါ။' : 'အောက်က Box ထဲမှ ဖိပြီး Copy လုပ်ပါ။');
+    }
+  }
+
+  function renderVoucherCanvasDataUrl() {
+    if (!curV) return '';
+    var vNo = document.getElementById('v_no').value || curV.voucherNo;
+    var payT = curV.products.reduce(function(s,p){ return s+pAmt(p); }, 0);
+    var chT = curV.charges.reduce(function(s,c){ return s+cAmt(c); }, 0);
+    var net = payT - chT;
+    var pList = curV.products.filter(function(p){ return p.payBags||p.lbs||p.rate; });
+    var cList = curV.charges.filter(function(c){ return c.qty||c.rate; });
+    var w = 780, h = 340 + (Math.max(1, pList.length) + Math.max(1, cList.length)) * 38;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#000'; ctx.textAlign = 'center';
+    ctx.font = 'bold 26px system-ui,Padauk,sans-serif';
+    ctx.fillText(db.settings.millName || 'အောင်ဝမ်းဝမ်း ဆန်စက်', w/2, 44);
+    ctx.font = '18px system-ui,Padauk,sans-serif';
+    ctx.fillText('ဘောင်ချာ: ' + vNo + '  |  ' + curV.date, w/2, 76);
+    ctx.fillText('အမည်: ' + curV.name + '  |  စပါး: ' + curV.paddy + ' (' + curV.bags + ' အိတ် / ' + curV.baskets + ' တင်း)', w/2, 106);
+    var y = 144;
+    ctx.textAlign = 'left'; ctx.font = 'bold 18px system-ui,Padauk,sans-serif';
+    ctx.fillText('၁။ ပေးရမည့် ပစ္စည်းများ', 24, y); y += 28;
+    pList.forEach(function(p){ ctx.font = '16px system-ui,Padauk,sans-serif'; ctx.fillText(p.name + ' (' + (p.payBags||0) + ' / ' + (p.lbs||0) + ' lb)', 24, y); ctx.textAlign = 'right'; ctx.fillText(fmt(pAmt(p)) + ' ကျပ်', w - 24, y); ctx.textAlign = 'left'; y += 32; });
+    ctx.font = 'bold 17px system-ui,Padauk,sans-serif'; ctx.fillText('ပေးရမည် စုစုပေါင်း', 24, y); ctx.textAlign = 'right'; ctx.fillText(fmt(payT) + ' ကျပ်', w - 24, y); ctx.textAlign = 'left'; y += 44;
+    ctx.font = 'bold 18px system-ui,Padauk,sans-serif'; ctx.fillText('၂။ စက်ခ / စရိတ်များ', 24, y); y += 28;
+    cList.forEach(function(ch){ ctx.font = '16px system-ui,Padauk,sans-serif'; ctx.fillText(ch.label + ' (' + (ch.qty||0) + ' x ' + fmt(ch.rate) + ')', 24, y); ctx.textAlign = 'right'; ctx.fillText(fmt(cAmt(ch)) + ' ကျပ်', w - 24, y); ctx.textAlign = 'left'; y += 32; });
+    ctx.font = 'bold 17px system-ui,Padauk,sans-serif'; ctx.fillText('စက်ကရမည် စုစုပေါင်း', 24, y); ctx.textAlign = 'right'; ctx.fillText(fmt(chT) + ' ကျပ်', w - 24, y); ctx.textAlign = 'left'; y += 48;
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 2; ctx.strokeRect(24, y - 28, w - 48, 52);
+    ctx.font = 'bold 22px system-ui,Padauk,sans-serif'; ctx.fillText(net >= 0 ? 'ပေးရန်ကျန်' : 'ရရန်ကျန်', 36, y + 6); ctx.textAlign = 'right'; ctx.fillText(fmt(Math.abs(net)) + ' ကျပ်', w - 36, y + 6);
+    return c.toDataURL('image/png');
+  }
+
+  function openPngModal() {
+    if (!curV) { alert('ဘောင်ချာ အရင်ရွေးပါ။'); return; }
+    var url = renderVoucherCanvasDataUrl();
+    document.getElementById('printModalBody').innerHTML = '<div style="font-size:12px;margin-bottom:8px;">ပုံပေါ် ဖိထားပြီး Save Image လုပ်ပါ (သို့မဟုတ် Screenshot ရိုက်ပြီး Viber ပို့ပါ)။</div><img src="' + url + '" style="width:100%;border:1px solid #000;border-radius:6px;">';
+    document.getElementById('printModal').style.display = 'flex';
+  }
+
+  function openHtmlTab() {
+    if (!curV) { alert('ဘောင်ချာ အရင်ရွေးပါ။'); return; }
+    renderVoucherPreview();
+    var html = '<!DOCTYPE html><html lang="my"><head><meta charset="UTF-8"><title>Voucher</title><style>body{font-family:system-ui,Padauk,sans-serif;padding:12px;}table{width:100%;border-collapse:collapse;}th,td{border:1px solid #000;padding:5px;}.num{text-align:right;}</style></head><body>' + document.getElementById('voucherPrintArea').outerHTML + '</body></html>';
+    var url = 'data:text/html;charset=utf-8,' + encodeURIComponent(html);
+    var w = window.open(url, '_blank');
+    if (!w) {
+      document.getElementById('printModalBody').innerHTML = document.getElementById('voucherPrintArea').outerHTML;
+      document.getElementById('printModal').style.display = 'flex';
+    }
+  }
+
+  function openPrintPreview() {
+    if (!curV) { alert('ဘောင်ချာ အရင်ရွေးပါ။'); return; }
+    renderVoucherPreview();
+    document.getElementById('printModalBody').innerHTML = document.getElementById('voucherPrintArea').outerHTML;
+    document.getElementById('printModal').style.display = 'flex';
+  }
+
+  function renderPNL() {
+    var d = document.getElementById('pnl_day').value || today(), m = document.getElementById('pnl_month').value || thisM(), y = String(document.getElementById('pnl_year').value || new Date().getFullYear());
+    function st(fn) {
+      var inc = db.millings.filter(fn).reduce(function(s, x){ return s + x.charges.reduce(function(a,c){ return a+cAmt(c); }, 0); }, 0);
+      var exp = db.expenses.filter(fn).reduce(function(s, x){ return s + Number(x.amount || 0); }, 0);
+      return { inc: inc, exp: exp, pr: inc - exp };
+    }
+    var rows = [['နေ့ (' + d + ')', st(function(x){ return x.date === d; })], ['လ (' + m + ')', st(function(x){ return (x.date || '').slice(0, 7) === m; })], ['နှစ် (' + y + ')', st(function(x){ return (x.date || '').slice(0, 4) === y; })]];
+    document.getElementById('pnlSummary').innerHTML = rows.map(function(r){ var l=r[0],s=r[1]; return '<div class="stat"><div style="font-size:12px;color:#6b7280">'+l+'</div><div class="'+(s.pr>=0?'pos':'neg')+'" style="font-size:18px">'+fmt(s.pr)+' ကျပ်</div><div style="font-size:11px">ဝင် '+fmt(s.inc)+' | ကုန် '+fmt(s.exp)+'</div></div>'; }).join('');
+    document.getElementById('pnlTable').innerHTML = rows.map(function(r){ var l=r[0],s=r[1]; return '<tr><td><b>'+l+'</b></td><td class="num">'+fmt(s.inc)+'</td><td class="num">'+fmt(s.exp)+'</td><td class="num '+(s.pr>=0?'pos':'neg')+'">'+fmt(s.pr)+'</td></tr>'; }).join('');
+  }
+
+  function doSearch() {
+    var s = document.getElementById('globalSearch').value.trim().toLowerCase();
+    var card = document.getElementById('searchCard');
+    if (!s) { card.style.display = 'none'; return; }
+    var out = [];
+    db.intakes.forEach(function(i){ if ((i.name+i.paddy+i.date+(i.note||'')).toLowerCase().indexOf(s)!==-1) out.push('<div><span class="badge">အဝင်</span> '+i.date+' | <b>'+i.name+'</b> | '+i.paddy+' (ကျန် '+remIntake(i.id)+' အိတ်)</div>'); });
+    db.dryings.forEach(function(d){ if ((d.name+d.paddy+d.date+(d.storeDate||'')+(d.location||'')).toLowerCase().indexOf(s)!==-1) out.push('<div><span class="badge warn">ခြောက်ခံ</span> '+d.date+' | <b>'+d.name+'</b> | '+d.paddy+' | နေရာ: '+(d.location||'-')+'</div>'); });
+    db.millings.forEach(function(m){ if ((m.name+m.paddy+m.date+m.voucherNo).toLowerCase().indexOf(s)!==-1) out.push('<div><span class="badge">ဘောင်ချာ</span> <b>'+m.voucherNo+'</b> | '+m.date+' | '+m.name+' | '+m.paddy+' <button class="btn btn-primary btn-sm" type="button" data-act="openV" data-id="'+m.id+'">ဖွင့်</button></div>'); });
+    db.sketchLogs.forEach(function(k){ if ((k.name+prodName(k.product)+k.date+(k.voucherNo||'')+(k.note||'')).toLowerCase().indexOf(s)!==-1) out.push('<div><span class="badge info">Sketch</span> '+k.date+' | <b>'+k.name+'</b> | '+prodName(k.product)+' ('+fmtBL(k.bags,k.lbs)+')</div>'); });
+    card.style.display = 'block';
+    document.getElementById('searchBody').innerHTML = out.join('') || 'ကိုက်ညီတာ မတွေ့ပါ။';
+  }
+
+  function refreshAll() {
+    document.getElementById('customerList').innerHTML = (db.settings.customers||[]).map(function(c){return '<option value="'+c+'">';}).join('');
+    document.getElementById('paddyList').innerHTML = (db.settings.paddies||[]).map(function(p){return '<option value="'+p+'">';}).join('');
+
+    document.getElementById('intakeTable').innerHTML = db.intakes.map(function(i){
+      return '<tr><td>'+i.id.slice(-4)+'</td><td>'+i.date+'</td><td><b>'+i.name+'</b></td><td>'+i.paddy+'</td><td class="num">'+i.bags+'</td><td class="num">'+remIntake(i.id)+'</td><td class="num">'+i.baskets+'</td><td class="num">'+fmt(i.transport)+'</td><td class="num">'+fmt(i.labor)+'</td><td>'+(i.note||'-')+'</td><td><button class="btn btn-danger btn-sm" type="button" data-act="del" data-arr="intakes" data-id="'+i.id+'">×</button></td></tr>';
+    }).join('') || '<tr><td colspan="11" style="text-align:center">စာရင်းမရှိပါ</td></tr>';
+
+    var drSel = document.getElementById('dr_intake_id'); var prevD = drSel.value;
+    drSel.innerHTML = '<option value="">-- ရွေးရန် --</option>' + db.intakes.filter(function(i){return remIntake(i.id)>0;}).map(function(i){ return '<option value="'+i.id+'">'+i.date+' | '+i.name+' | '+i.paddy+' (ကျန် '+remIntake(i.id)+')</option>'; }).join('');
+    if (prevD) drSel.value = prevD;
+
+    document.getElementById('dryingTable').innerHTML = db.dryings.map(function(d){
+      var ph = d.photo ? '<img class="thumb" src="'+d.photo+'" data-act="viewPhoto">' : '-';
+      return '<tr><td>'+d.id.slice(-4)+'</td><td>'+d.date+'</td><td><b>'+d.name+'</b> ('+d.paddy+')</td><td class="num">'+(d.totalBags||d.bags)+'</td><td class="num">'+d.bags+'</td><td class="num">'+remDry(d.id)+'</td><td class="num">'+d.baskets+'</td><td>'+(d.location||'-')+'</td><td>'+(d.storeDate||'-')+'</td><td>'+ph+'</td><td>'+(d.millDate||'-')+'</td><td><button class="btn btn-danger btn-sm" type="button" data-act="del" data-arr="dryings" data-id="'+d.id+'">×</button></td></tr>';
+    }).join('') || '<tr><td colspan="12" style="text-align:center">စာရင်းမရှိပါ</td></tr>';
+
+    var mlSel = document.getElementById('ml_drying_id'); var prevM = mlSel.value;
+    mlSel.innerHTML = '<option value="">-- ရွေးရန် --</option>' + db.dryings.filter(function(d){return remDry(d.id)>0;}).map(function(d){ return '<option value="'+d.id+'">'+d.date+' | '+d.name+' | '+(d.location||'-')+' (ကျန် '+remDry(d.id)+')</option>'; }).join('');
+    if (prevM) mlSel.value = prevM;
+
+    document.getElementById('millingTable').innerHTML = db.millings.map(function(m){
+      return '<tr><td><b>'+m.voucherNo+'</b></td><td>'+m.date+'</td><td>'+m.name+' ('+m.paddy+')</td><td class="num">'+m.bags+'</td><td class="num">'+m.baskets+'</td><td><button class="btn btn-primary btn-sm" type="button" data-act="openV" data-id="'+m.id+'">Print</button></td><td><button class="btn btn-danger btn-sm" type="button" data-act="del" data-arr="millings" data-id="'+m.id+'">×</button></td></tr>';
+    }).join('') || '<tr><td colspan="7" style="text-align:center">စာရင်းမရှိပါ</td></tr>';
+
+    var vSel = document.getElementById('v_select'); var prevV = vSel.value;
+    vSel.innerHTML = db.millings.map(function(m){ return '<option value="'+m.id+'">'+m.voucherNo+' | '+m.name+'</option>'; }).join('');
+    if (prevV) vSel.value = prevV;
+    loadVoucher();
+
+    document.getElementById('expenseTable').innerHTML = db.expenses.map(function(e){
+      return '<tr><td>'+e.date+'</td><td>'+e.type+'</td><td>'+e.desc+'</td><td class="num">'+fmt(e.amount)+'</td><td><button class="btn btn-danger btn-sm" type="button" data-act="del" data-arr="expenses" data-id="'+e.id+'">×</button></td></tr>';
+    }).join('') || '<tr><td colspan="5" style="text-align:center">မရှိပါ</td></tr>';
+
+    document.getElementById('set_millName').value = db.settings.millName || '';
+    document.getElementById('set_address').value = db.settings.address || '';
+    document.getElementById('set_prefix').value = db.settings.prefix || 'AWW';
+    document.getElementById('set_customers').value = (db.settings.customers||[]).join('\n');
+    document.getElementById('set_paddies').value = (db.settings.paddies||[]).join('\n');
+    renderPNL();
+    renderSketch();
+  }
+
+  document.addEventListener('click', function(e) {
+    var t = e.target;
+    while (t && t !== document) {
+      if (t.getAttribute && t.getAttribute('data-act')) {
+        var act = t.getAttribute('data-act');
+        if (act === 'addIntake') addIntake();
+        else if (act === 'addDrying') addDrying();
+        else if (act === 'saveMill') saveMill(t.getAttribute('data-open') === '1');
+        else if (act === 'addSketch') addSketch();
+        else if (act === 'addCharge') { if (curV) { curV.charges.push({label:'အခြား',mode:'flat',qty:1,lbs:0,stdLbs:108,rate:0}); renderVoucherEditors(); renderVoucherPreview(); } }
+        else if (act === 'rmCh') { if (curV) { curV.charges.splice(Number(t.getAttribute('data-idx')), 1); renderVoucherEditors(); renderVoucherPreview(); } }
+        else if (act === 'saveVoucher') { if (curV) { curV.voucherNo = document.getElementById('v_no').value.trim() || curV.voucherNo; saveDB(); refreshAll(); alert('သိမ်းပြီးပါပြီ။'); } }
+        else if (act === 'copyVoucherText') copyVoucherText();
+        else if (act === 'openPngModal') openPngModal();
+        else if (act === 'openHtmlTab') openHtmlTab();
+        else if (act === 'print') openPrintPreview();
+        else if (act === 'triggerSystemPrint') { try { window.print(); setStatus('Print OK'); } catch (err) { setStatus('Print err', true); alert('Print service မရှိပါ။'); } }
+        else if (act === 'closePrintModal') document.getElementById('printModal').style.display = 'none';
+        else if (act === 'addExpense') {
+          var amt = numVal('ex_amount'); if (amt <= 0) { alert('ငွေထည့်ပါ။'); return; }
+          db.expenses.unshift({ id:'EX-'+Date.now(), date:document.getElementById('ex_date').value||today(), type:document.getElementById('ex_type').value, desc:document.getElementById('ex_desc').value.trim()||'-', amount:amt });
+          saveDB(); document.getElementById('ex_desc').value=''; document.getElementById('ex_amount').value=''; refreshAll();
+        }
+        else if (act === 'saveSettings') {
+          db.settings.millName = document.getElementById('set_millName').value.trim() || 'အောင်ဝမ်းဝမ်း ဆန်စက်';
+          db.settings.address = document.getElementById('set_address').value.trim();
+          db.settings.prefix = document.getElementById('set_prefix').value.trim() || 'AWW';
+          db.settings.customers = document.getElementById('set_customers').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+          db.settings.paddies = document.getElementById('set_paddies').value.split('\n').map(function(s){return s.trim();}).filter(Boolean);
+          saveDB(); refreshAll(); alert('သိမ်းပြီးပါပြီ။');
+        }
+        else if (act === 'clearAll') { if (confirm('အားလုံးဖျက်မှာလား?')) { db = defDB(); saveDB(); refreshAll(); } }
+        else if (act === 'export') {
+          var j = JSON.stringify(db, null, 2);
+          document.getElementById('printModalBody').innerHTML = '<b>Backup JSON (ဖိပြီး Copy လုပ်သိမ်းပါ)</b><textarea rows="12" style="width:100%;margin-top:8px;">' + j.replace(/</g,'&lt;') + '</textarea>';
+          document.getElementById('printModal').style.display = 'flex';
+        }
+        else if (act === 'clearSearch') { document.getElementById('globalSearch').value=''; document.getElementById('searchCard').style.display='none'; }
+        else if (act === 'openV') { showTab('voucher'); document.getElementById('v_select').value = t.getAttribute('data-id'); loadVoucher(); }
+        else if (act === 'del') {
+          if (!confirm('ဖျက်မှာလား?')) return;
+          var arr = t.getAttribute('data-arr'), id = t.getAttribute('data-id');
+          db[arr] = db[arr].filter(function(x){ return x.id !== id; });
+          if (arr === 'millings') db.sketchLogs = db.sketchLogs.filter(function(k){ return k.millId !== id; });
+          saveDB(); refreshAll();
+        }
+        else if (act === 'viewPhoto') { document.getElementById('photoModalImg').src = t.getAttribute('src'); document.getElementById('photoModal').style.display = 'flex'; }
+        return;
+      }
+      if (t.id === 'photoModal' || t.id === 'printModal') { t.style.display = 'none'; return; }
+      t = t.parentNode;
+    }
+  });
+
+  document.addEventListener('change', function(e) {
+    if (e.target.id === 'dr_intake_id') fillDrying();
+    else if (e.target.id === 'ml_drying_id') fillMilling();
+    else if (e.target.id === 'v_select') loadVoucher();
+    else if (e.target.id === 'v_size') document.getElementById('voucherPrintArea').className = e.target.value;
+    else if (e.target.id === 'pnl_day' || e.target.id === 'pnl_month' || e.target.id === 'pnl_year') renderPNL();
+    else if (e.target.id === 'sk_view_day' || e.target.id === 'sk_view_month' || e.target.id === 'sk_view_year') renderSketch();
+    else if (e.target.id === 'fileImport') {
+      var f = e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function(){ try { db = Object.assign(defDB(), JSON.parse(r.result)); saveDB(); refreshAll(); alert('ပြန်တင်ပြီးပါပြီ။'); } catch (err) { alert('JSON မှားနေတယ်။'); } };
+      r.readAsText(f);
+    }
+  });
+
+  document.addEventListener('input', function(e) {
+    if (e.target.id === 'globalSearch') doSearch();
+    else if (e.target.id === 'dr_bags') document.getElementById('dr_remain_bags').value = remIntake(document.getElementById('dr_intake_id').value) - numVal('dr_bags');
+    else if (e.target.id === 'ml_bags') document.getElementById('ml_remain').value = remDry(document.getElementById('ml_drying_id').value) - numVal('ml_bags');
+    else if (e.target.id === 'v_no') renderVoucherPreview();
+    else if (e.target.className.indexOf('mp-out') !== -1 || e.target.className.indexOf('mp-take') !== -1) {
+      var key = e.target.getAttribute('data-key');
+      var out = Number(document.querySelector('.mp-out[data-key="'+key+'"]').value || 0);
+      var take = Number(document.querySelector('.mp-take[data-key="'+key+'"]').value || 0);
+      document.querySelector('.mp-net[data-key="'+key+'"]').value = Math.max(0, out - take) || '';
+    }
+    else if (e.target.className.indexOf('vp-in') !== -1 && curV) {
+      var idx = Number(e.target.getAttribute('data-idx'));
+      curV.products[idx][e.target.getAttribute('data-f')] = Number(e.target.value || 0);
+      document.getElementById('vpay_amt_' + idx).textContent = fmt(pAmt(curV.products[idx]));
+      renderVoucherPreview();
+    }
+    else if (e.target.className.indexOf('vc-in') !== -1 && curV) {
+      var cidx = Number(e.target.getAttribute('data-idx'));
+      var cf = e.target.getAttribute('data-f');
+      curV.charges[cidx][cf] = (cf==='label'||cf==='mode') ? e.target.value : Number(e.target.value || 0);
+      document.getElementById('vch_amt_' + cidx).textContent = fmt(cAmt(curV.charges[cidx]));
+      renderVoucherPreview();
+    }
+  });
+
+  document.getElementById('in_date').value = today();
+  document.getElementById('dr_date').value = today();
+  document.getElementById('dr_store_date').value = today();
+  document.getElementById('ml_date').value = today();
+  document.getElementById('ex_date').value = today();
+  document.getElementById('pnl_day').value = today();
+  document.getElementById('pnl_month').value = thisM();
+  document.getElementById('pnl_year').value = new Date().getFullYear();
+  document.getElementById('sk_date').value = today();
+  document.getElementById('sk_view_day').value = today();
+  document.getElementById('sk_view_month').value = thisM();
+  document.getElementById('sk_view_year').value = new Date().getFullYear();
+  buildMillProductRows();
+  refreshAll();
+})();
+</script>
+</body>
+</html>
